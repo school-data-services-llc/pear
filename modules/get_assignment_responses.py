@@ -56,14 +56,14 @@ def get_assignment_responses_call(
 
     headers = build_basic_auth_headers(username, password)
     all_dataframes = []
-    date_epoch = None
     end_date = None
     if start_date is not None:
+        # Do NOT pass date= to assignment-responses: PEAR treats it as a lookup key
+        # and returns "No assignment object found". Filter client-side on timestamp instead.
         start_date, end_date = resolve_date_range(start_date)
-        date_epoch = int(start_date.timestamp())
 
     for idx, assignment_id in enumerate(a_id_list, 1):
-        response = get_assignment_responses(assignment_id, headers, date=date_epoch)
+        response = get_assignment_responses(assignment_id, headers)
         try:
             if response.text.strip() == "":
                 print(f"ℹ️ No student responses available for {assignment_id} ({idx}/{len(a_id_list)})")

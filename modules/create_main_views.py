@@ -27,11 +27,29 @@ def categorize_curriculum(name: str, assessment_id: str = None) -> str:
     for k, v in keywords.items():
         if k in name_lower:
             return v
+    # No subject word. 07/08 unit titles are math league assessments.
+    # The student's roster grade is attached later and is not replaced.
+    if prefixed_unit_title(name):
+        return "Math"
     return "Other"
 
 
 # Middle school (6, 7, 8): treat "Other" as Math, except 8th grade science interims → Science
 MIDDLE_SCHOOL_GRADES = (6, 7, 8)
+
+# "07 Unit 4 Assessment" / "08 Unit 3 End of Unit Assessment".
+# The leading 0N is the assessment's grade label, not the student's roster grade.
+_PREFIXED_UNIT_TITLE = re.compile(r"^\s*0(\d)\s+unit\s+(\d+)\b", re.IGNORECASE)
+
+
+def prefixed_unit_title(name: str) -> tuple[int, str] | None:
+    """Return (title grade, unit label) for a zero-padded grade + numbered unit title."""
+    if name is None or (isinstance(name, float) and pd.isna(name)):
+        return None
+    match = _PREFIXED_UNIT_TITLE.match(str(name).strip())
+    if not match:
+        return None
+    return int(match.group(1)), f"Unit {int(match.group(2))}"
 
 
 def apply_middle_school_curriculum(df: pd.DataFrame) -> pd.DataFrame:
@@ -54,6 +72,12 @@ def extract_unit(name: str, assessment_id: str = None):
     if assessment_id and assessment_id in assessment_overrides:
         return assessment_overrides[assessment_id]["unit"]
     
+    # Leading "07 Unit 4 ..." / "08 Unit 3 End of Unit ...": use that numbered unit.
+    # A later "End of Unit" has no number and must not replace it.
+    prefixed = prefixed_unit_title(name)
+    if prefixed:
+        return prefixed[1]
+
     name_lower = name.lower()
     # Try to match "unit <number>"
     match_unit = re.search(r'unit\s*(\d+)', name_lower)
@@ -104,6 +128,7 @@ def make_view_summaries(df, year, client):
     df['year'] = year
     df['test_type'] = 'assessment'
     df['standard_code'] = 'percent'
+    # 07/08 unit titles get Math + Unit N here. Roster grade is merged below and is not replaced.
     df['curriculum'] = df.apply(lambda row: categorize_curriculum(row['assignment_name'], row['assessment_id']), axis=1)
     df['unit'] = df.apply(lambda row: extract_unit(row['assignment_name'], row['assessment_id']), axis=1)
 
@@ -149,6 +174,7 @@ def make_view_assignments(df, year, client):
     df['data_source'] = 'pear'
     df['year'] = year
     df['test_type'] = 'assessment'
+    # 07/08 unit titles get Math + Unit N here. Roster grade is merged below and is not replaced.
     df['curriculum'] = df.apply(lambda row: categorize_curriculum(row['assignment_name'], row['assessment_id']), axis=1)
     df['unit'] = df.apply(lambda row: extract_unit(row['assignment_name'], row['assessment_id']), axis=1)
 
