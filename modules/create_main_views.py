@@ -27,9 +27,9 @@ def categorize_curriculum(name: str, assessment_id: str = None) -> str:
     for k, v in keywords.items():
         if k in name_lower:
             return v
-    # No subject word. 07/08 unit titles are math league assessments.
+    # No subject word. 07/08 unit titles and Fluency Challenges are math assessments.
     # The student's roster grade is attached later and is not replaced.
-    if prefixed_unit_title(name):
+    if prefixed_unit_title(name) or fluency_challenge_unit(name):
         return "Math"
     return "Other"
 
@@ -40,6 +40,7 @@ MIDDLE_SCHOOL_GRADES = (6, 7, 8)
 # "07 Unit 4 Assessment" / "08 Unit 3 End of Unit Assessment".
 # The leading 0N is the assessment's grade label, not the student's roster grade.
 _PREFIXED_UNIT_TITLE = re.compile(r"^\s*0(\d)\s+unit\s+(\d+)\b", re.IGNORECASE)
+_FLUENCY_CHALLENGE = re.compile(r"fluency\s*challenge\s*#?\s*(\d+)", re.IGNORECASE)
 
 
 def prefixed_unit_title(name: str) -> tuple[int, str] | None:
@@ -50,6 +51,16 @@ def prefixed_unit_title(name: str) -> tuple[int, str] | None:
     if not match:
         return None
     return int(match.group(1)), f"Unit {int(match.group(2))}"
+
+
+def fluency_challenge_unit(name: str) -> str | None:
+    """Return 'Fluency Challenge N' for Grade 6/7/8 Fluency Challenge titles."""
+    if name is None or (isinstance(name, float) and pd.isna(name)):
+        return None
+    match = _FLUENCY_CHALLENGE.search(str(name))
+    if not match:
+        return None
+    return f"Fluency Challenge {int(match.group(1))}"
 
 
 def apply_middle_school_curriculum(df: pd.DataFrame) -> pd.DataFrame:
@@ -77,6 +88,10 @@ def extract_unit(name: str, assessment_id: str = None):
     prefixed = prefixed_unit_title(name)
     if prefixed:
         return prefixed[1]
+
+    fluency = fluency_challenge_unit(name)
+    if fluency:
+        return fluency
 
     name_lower = name.lower()
     # Try to match "unit <number>"

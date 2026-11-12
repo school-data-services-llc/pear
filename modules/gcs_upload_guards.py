@@ -1,3 +1,4 @@
+import logging
 import os
 
 from google.cloud import bigquery
@@ -27,6 +28,14 @@ def get_previous_upload_row_count(client, table_name, dag_name):
 
 
 def validate_upload_row_count(frame, frame_name, dag_name, client):
+    # Ops escape hatch for intentional re-baselines (e.g. removing duplicate fetches).
+    if os.environ.get("PEAR_FORCE_UPLOAD", "").strip().lower() in {"1", "true", "yes"}:
+        logging.warning(
+            f"PEAR_FORCE_UPLOAD set; skipping row-count guard for {frame_name} "
+            f"(current rows={len(frame)})"
+        )
+        return
+
     table_name = os.path.splitext(frame_name)[0]
     current_rows = len(frame)
     previous_rows = get_previous_upload_row_count(client, table_name, dag_name)

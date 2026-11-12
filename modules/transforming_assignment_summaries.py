@@ -16,7 +16,7 @@ def transform_assignment_summaries(df, client):
     results = swap_student_ids(results, 'studentsisid', client)
 
     results = results[
-    results['assignment_name'].str.contains(r'test|assessment|interim', case=False, na=False)
+    results['assignment_name'].str.contains(r'test|assessment|interim|fluency', case=False, na=False)
     & ~results['assignment_name'].str.contains(r'review', case=False, na=False)
     ]
 
@@ -24,7 +24,8 @@ def transform_assignment_summaries(df, client):
 
 
 # Assessments only
-# Only want to pull rows where the assignment_name contains “test”, “assessment”, “interim”
+# Keep titles containing “test”, “assessment”, “interim”, or “fluency”
+# (Fluency Challenge #N for grades 6–8).
 # One outlier is “Grade 8 Unit 1 T” (ID: #265d40)
 # Exclude any assignment that contain “Review” in the title
 

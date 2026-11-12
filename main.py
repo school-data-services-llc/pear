@@ -51,9 +51,13 @@ def main(year, start_date):
         '65eb39c8b54b1d4f2d92a497',
         '67f66e1371cc367444d72a4a',
         '697a7cb021a5d4e7a3020717',
+        '6ae3bb4eb1ae90b40da639b3',
+        '6ae3bb914f07d6c1ab2ca861',
+        '6ae3bbd268474376c5207b2f',
     ]
 
-    assignment_id_list = df.assignment_id.to_list() + hardcoded_assignment_ids
+    # Preserve order; drop duplicates so hardcoded IDs already in discovery are not fetched twice.
+    assignment_id_list = list(dict.fromkeys(df.assignment_id.to_list() + hardcoded_assignment_ids))
     logging.info(
         f'Total assignments to process (including {len(hardcoded_assignment_ids)} hardcoded IDs): '
         f'{len(assignment_id_list)}'
