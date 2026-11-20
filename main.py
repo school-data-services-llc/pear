@@ -54,6 +54,10 @@ def main(year, start_date):
         '6ae3bb4eb1ae90b40da639b3',
         '6ae3bb914f07d6c1ab2ca861',
         '6ae3bbd268474376c5207b2f',
+        '6ae7c3f6c5721854598d1bf5',
+        '6722a9e3808d5e71246253a4',
+        '6ae7c6f0dcebfe16421969e7',
+        '65654c97499b13b428033dcf',
     ]
 
     # Preserve order; drop duplicates so hardcoded IDs already in discovery are not fetched twice.
