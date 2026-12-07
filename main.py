@@ -42,22 +42,22 @@ def main(year, start_date):
     # IDs missing from PEAR assignment-list (no standards attached). Kept as a discovery
     # safety net even if currently archived/missing; date window still applies to their rows.
     hardcoded_assignment_ids = [
-        '68c0991821a3b97a63808f7a',
-        '689bb78d965cf7826eb6444d',
-        '68e5793913c3d26b49c17750',
-        '6012eac831d9b500078e5b9e',
-        '60411f8af61767000862a9ab',
-        '606c6da4d2589a000868a7ff',
-        '65eb39c8b54b1d4f2d92a497',
-        '67f66e1371cc367444d72a4a',
-        '697a7cb021a5d4e7a3020717',
-        '6ae3bb4eb1ae90b40da639b3',
-        '6ae3bb914f07d6c1ab2ca861',
-        '6ae3bbd268474376c5207b2f',
-        '6ae7c3f6c5721854598d1bf5',
-        '6722a9e3808d5e71246253a4',
-        '6ae7c6f0dcebfe16421969e7',
-        '65654c97499b13b428033dcf',
+        '68c0991821a3b97a63808f7a',  # 07 Unit 2 Test
+        '689bb78d965cf7826eb6444d',  # Unit 1 End-of-Unit Assessment with Question 7
+        '68e5793913c3d26b49c17750',  # Grade 6 Math Unit 3 Assessment
+        '6012eac831d9b500078e5b9e',  # PEAR: no assignment object
+        '60411f8af61767000862a9ab',  # PEAR: no assignment object
+        '606c6da4d2589a000868a7ff',  # PEAR: archived / no assignment object
+        '65eb39c8b54b1d4f2d92a497',  # PEAR: no assignment object
+        '67f66e1371cc367444d72a4a',  # PEAR: no assignment object
+        '697a7cb021a5d4e7a3020717',  # G8M6TA quiz linear functions and volume
+        '6ae3bb4eb1ae90b40da639b3',  # Grade 6 Fluency Challenge #3 (6.RP.3)
+        '6ae3bb914f07d6c1ab2ca861',  # Grade 7 Fluency Challenge #3 (7.RP.1 and 7.RP.2)
+        '6ae3bbd268474376c5207b2f',  # Grade 8 Fluency Challenge #3 (8.EE.6)
+        '6ae7c3f6c5721854598d1bf5',  # 07 Unit 4 Assessment
+        '6722a9e3808d5e71246253a4',  # PEAR: no assignment object (likely a test id)
+        '6ae7c6f0dcebfe16421969e7',  # 08 Unit 3 End of Unit Assessment
+        '65654c97499b13b428033dcf',  # PEAR: no assignment object (likely a test id)
     ]
 
     # Preserve order; drop duplicates so hardcoded IDs already in discovery are not fetched twice.
