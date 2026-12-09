@@ -79,6 +79,44 @@ def get_assignment_summary(
 
 
 
+def filter_summaries_to_window(df, start_date, end_date=None):
+    """
+    Keep summary rows for the window, including unsubmitted (IN PROGRESS / NA) students.
+
+    - Submitted rows: kept when submitted_date falls in [start_date, end_date].
+    - Unsubmitted rows (blank submitted_date): kept when the assignment opened
+      inside the window (opendate >= start_date). Downstream transforms/views
+      decide which statuses to include.
+    """
+    if df is None or df.empty:
+        return df
+    if "submitted_date" not in df.columns:
+        return df
+
+    submitted_rows = filter_frame_to_date_range(df, "submitted_date", start_date, end_date)
+    blank_mask = df["submitted_date"].isna()
+    kept_blank_index = pd.Index([])
+
+    if blank_mask.any() and "opendate" in df.columns:
+        if end_date is None:
+            start_date, end_date = resolve_date_range(start_date)
+        start = pd.Timestamp(start_date)
+        if start.tzinfo is None:
+            start = start.tz_localize("America/Chicago")
+        start = start.tz_convert("UTC")
+        opened = pd.to_datetime(df["opendate"], utc=True, errors="coerce")
+        kept_blank_index = df.index[blank_mask & (opened >= start)]
+
+    keep_index = submitted_rows.index.union(kept_blank_index)
+    filtered = df.loc[keep_index].copy()
+    logging.info(
+        f"Summary window filter: {len(df)} -> {len(filtered)} rows "
+        f"({len(submitted_rows)} submitted in window, "
+        f"{len(kept_blank_index)} unsubmitted kept for assignments opened in window)"
+    )
+    return filtered
+
+
 def get_assignment_summaries(
     df_assessments: list,
     username: str,
@@ -127,7 +165,9 @@ def get_assignment_summaries(
                 if candidate in results.columns:
                     date_col = candidate
                     break
-        if date_col:
+        if date_col == "submitted_date":
+            results = filter_summaries_to_window(results, start_date, end_date)
+        elif date_col:
             results = filter_frame_to_date_range(results, date_col, start_date, end_date)
         else:
             logging.warning("No date column found on summaries to apply start_date range")
